@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Bloom Loop — Tap the light. Grow the galaxy.</title>
+  <meta name="description" content="A one-tap cosmic garden arcade game. Tap when the comet enters the glow, chain perfect hits, and grow a galaxy in bloom.">
+  <meta name="theme-color" content="#070818">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta property="og:title" content="Bloom Loop — one tap, endless bloom">
+  <meta property="og:description" content="Tap when the comet enters the glow. Chain perfect hits. Grow your galaxy.">
+  <meta property="og:image" content="assets/social-card.png">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="assets/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+  <div class="backdrop-glow" aria-hidden="true"></div>
+  <main id="app" data-state="menu">
+    <canvas id="game" tabindex="0" aria-label="Bloom Loop game canvas. Tap or press Space when the comet enters the glowing arc."></canvas>
+    <div class="screen-shade" aria-hidden="true"></div>
+
+    <header class="hud" id="hud" hidden>
+      <div class="score-box">
+        <span class="hud-label">SCORE</span>
+        <strong id="score">0</strong>
+      </div>
+      <div class="combo-pill" id="combo-pill" aria-live="polite">
+        <span id="combo-text">2 chain</span><b id="multi-text">×1</b>
+      </div>
+      <div class="hud-right">
+        <div class="hearts" id="hearts" aria-label="3 blooms remaining"><span>♥</span><span>♥</span><span>♥</span></div>
+        <button class="icon-button" id="pause-button" type="button" aria-label="Pause game"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 5h4v14H7V5Zm6 0h4v14h-4V5Z" fill="currentColor"/></svg></button>
+      </div>
+    </header>
+
+    <div class="mode-badge" id="mode-badge" hidden>✦ DAILY BLOOM</div>
+<div class="game-hint" id="game-hint" hidden><span class="hint-ring" aria-hidden="true"></span> Tap anywhere in the glow — timing is generous</div>
+
+    <div class="power-wrap" id="power-wrap" hidden>
+      <div class="power-copy"><span id="power-label">BLOOM POWER</span><b id="power-value">0%</b></div>
+      <div class="power-track"><div class="power-fill" id="power-fill"></div></div>
+    </div>
+
+    <section class="screen menu-screen" id="menu" aria-labelledby="game-title">
+      <div class="menu-copy">
+        <p class="kicker"><span class="spark">✦</span> EASY BLOOMS · BIG BONUSES</p>
+        <h1 id="game-title">Bloom <em>Loop</em></h1>
+        <p class="tagline">Relax. Tap the glow. Pocket the bonus.</p>
+      </div>
+
+      <div class="menu-bottom">
+        <div class="menu-record"><span>PERSONAL BEST</span><strong id="menu-best">0</strong><i>points</i></div>
+        <button class="play-button" id="play-button" type="button">
+          <span class="play-orb" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5.5v13l11-6.5L8 5.5Z" fill="currentColor"/></svg></span>
+          <span class="play-copy"><b>Start blooming</b><small>Easy timing · no pressure</small></span>
+          <span class="play-arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="daily-button" id="daily-button" type="button">
+          <span class="daily-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="19" height="19"><path d="M7 2v3M17 2v3M4 9h16M5 4h14a1 1 0 0 1 1 1v15H4V5a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m12 12 .8 1.7 1.9.2-1.4 1.3.4 1.8-1.7-.9-1.7.9.4-1.8-1.4-1.3 1.9-.2L12 12Z" fill="currentColor"/></svg>
+          </span>
+          <span><b>Daily bloom</b><small id="daily-copy">Same sky · generous bonuses</small></span>
+          <span class="daily-best" id="daily-best">—</span>
+        </button>
+        <div class="menu-settings">
+          <button class="setting-chip" id="sound-toggle" type="button" aria-pressed="true"><span aria-hidden="true">♫</span> Sound</button>
+          <button class="setting-chip" id="haptic-toggle" type="button" aria-pressed="true"><span aria-hidden="true">≈</span> Feel</button>
+          <span class="version-chip">v1.0</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen modal-screen" id="gameover" hidden aria-labelledby="result-title">
+      <div class="result-card">
+        <div class="result-emblem" id="result-emblem" aria-hidden="true"><span>✿</span></div>
+        <span class="new-best" id="new-best" hidden>✦ NEW PERSONAL BEST</span>
+        <p class="result-kicker" id="result-kicker">RUN COMPLETE</p>
+        <h2 id="result-title">A lovely bloom.</h2>
+        <div class="result-score"><strong id="final-score">0</strong><span>POINTS</span></div>
+        <div class="rank-row"><span>GARDEN RANK</span><b id="final-rank">Dewdrop</b></div>
+        <div class="result-stats">
+          <div><small>PERFECT HITS</small><strong id="final-perfects">0</strong></div>
+          <div><small>BEST CHAIN</small><strong id="final-chain">0</strong></div>
+          <div><small>SECONDS</small><strong id="final-time">0</strong></div>
+        </div>
+        <button class="play-button compact" id="again-button" type="button">
+          <span class="play-orb" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5a7 7 0 1 1-6.3 4H3l3.5-4L10 9H7.7A5 5 0 1 0 12 7V5Z" fill="currentColor"/></svg></span>
+          <span class="play-copy"><b>Grow again</b><small>Another bonus is waiting</small></span><span class="play-arrow" aria-hidden="true">→</span>
+        </button>
+        <div class="result-links"><button type="button" id="share-button">Share run</button><button type="button" id="home-button">Back to garden</button></div>
+      </div>
+    </section>
+
+    <section class="screen modal-screen" id="pause" hidden aria-labelledby="pause-title">
+      <div class="pause-card">
+        <div class="pause-orbit" aria-hidden="true">✿</div>
+        <p class="result-kicker">TAKE A BREATH</p>
+        <h2 id="pause-title">The garden waits.</h2>
+        <p>Your comet is safe. Pick up the rhythm when you are ready.</p>
+        <button class="play-button compact" id="resume-button" type="button"><span class="play-orb" aria-hidden="true">▶</span><span class="play-copy"><b>Resume bloom</b><small>Back to the orbit</small></span><span class="play-arrow" aria-hidden="true">→</span></button>
+        <button class="plain-button" id="pause-home-button" type="button">Leave run</button>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="sr-only" id="live-region" aria-live="polite"></div>
+  </main>
+  <script type="module" src="game.js?v=3"></script>
+</body>
+</html>

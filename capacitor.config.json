@@ -1,0 +1,12 @@
+{
+  "appId": "com.bloomloop.game",
+  "appName": "Bloom Loop",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#070818"
+  }
+}

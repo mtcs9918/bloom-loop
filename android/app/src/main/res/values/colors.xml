@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#070818</color>
+    <color name="colorPrimaryDark">#070818</color>
+    <color name="colorAccent">#FF6EAD</color>
+    <color name="bloom_background">#070818</color>
+</resources>

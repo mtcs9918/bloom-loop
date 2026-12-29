@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="b" cx="22%" cy="14%" r="95%"><stop offset="0" stop-color="#39268c"/><stop offset=".45" stop-color="#111338"/><stop offset="1" stop-color="#060716"/></radialGradient>
+    <radialGradient id="o" cx="32%" cy="28%" r="76%"><stop offset="0" stop-color="#fffdf1"/><stop offset=".3" stop-color="#ffd166"/><stop offset=".62" stop-color="#ff70a9"/><stop offset="1" stop-color="#7260ed"/></radialGradient>
+    <linearGradient id="t" x1="0" x2="1"><stop stop-color="#ffd166"/><stop offset=".5" stop-color="#ff9472"/><stop offset="1" stop-color="#ff70a9"/></linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#b)"/>
+  <g fill="white" opacity=".55"><circle cx="80" cy="78" r="2"/><circle cx="240" cy="120" r="1.5"/><circle cx="540" cy="70" r="2"/><circle cx="710" cy="140" r="1.5"/><circle cx="1060" cy="90" r="2.5"/><circle cx="1130" cy="520" r="2"/><circle cx="100" cy="530" r="1.5"/><circle cx="190" cy="350" r="1.4"/><circle cx="755" cy="420" r="1.8"/></g>
+  <text x="78" y="94" font-family="Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="4" fill="#c5c4e8">✦ ONE TAP · ENDLESS BLOOM</text>
+  <text x="72" y="255" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-size="124" font-weight="700" letter-spacing="-5" fill="#fff8ed">Bloom</text>
+  <text x="72" y="390" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-size="124" font-weight="700" letter-spacing="-5" fill="url(#t)">Loop</text>
+  <text x="80" y="468" font-family="Arial, sans-serif" font-size="31" fill="#d1d2eb">Tap the light. Grow your galaxy.</text>
+  <rect x="78" y="514" width="326" height="58" rx="29" fill="url(#t)"/><text x="241" y="552" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#35142d">PLAY FREE IN BROWSER</text>
+  <g transform="translate(910 310)">
+    <circle r="230" fill="#ff70a9" opacity=".05"/>
+    <circle r="184" fill="none" stroke="#b4b8ff" stroke-opacity=".26" stroke-width="3"/>
+    <g transform="rotate(-90)"><g fill="#ff6ead"><ellipse rx="16" ry="37" cy="-92"/></g><g fill="#ffd166" transform="rotate(60)"><ellipse rx="16" ry="37" cy="-92"/></g><g fill="#6fe7d2" transform="rotate(120)"><ellipse rx="16" ry="37" cy="-92"/></g><g fill="#a78bff" transform="rotate(180)"><ellipse rx="16" ry="37" cy="-92"/></g><g fill="#ff9676" transform="rotate(240)"><ellipse rx="16" ry="37" cy="-92"/></g><g fill="#7edcff" transform="rotate(300)"><ellipse rx="16" ry="37" cy="-92"/></g></g>
+    <circle r="67" fill="url(#o)"/><ellipse cx="-21" cy="-24" rx="15" ry="8" fill="white" opacity=".7" transform="rotate(-30 -21 -24)"/>
+    <path d="M104-184A212 212 0 0 1 184-104" fill="none" stroke="#ffd166" stroke-width="17" stroke-linecap="round"/>
+    <circle cx="166" cy="-125" r="19" fill="#fff7d6"/><circle cx="166" cy="-125" r="31" fill="#fff" opacity=".14"/>
+    <path d="M-127-65C-68-137 39-156 104-113" fill="none" stroke="#ff86bd" stroke-opacity=".35" stroke-width="10" stroke-linecap="round"/>
+  </g>
+</svg>

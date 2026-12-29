@@ -3,8 +3,8 @@ export const TAU = Math.PI * 2;
 export const GAME_CONFIG = Object.freeze({
   startingLives: 3,
   baseSpeed: 1.72,
-  maxSpeed: 3.95,
-  speedPerHit: 0.052,
+  maxSpeed: 4.15,
+  speedPerHit: 0.068,
   baseZoneHalf: 0.47,
   minZoneHalf: 0.27,
   zoneShrinkPerHit: 0.0044,

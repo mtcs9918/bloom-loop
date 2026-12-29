@@ -12,6 +12,7 @@ Play: https://mtcs9918.github.io/bloom-loop/ · Privacy: https://mtcs9918.github
 
 - **One rule:** tap or press Space when the comet enters the glowing arc.
 - **Generous timing:** the target starts wide, the comet starts slowly, and imperfect timing still counts as `NICE`.
+- **Gentle acceleration:** every successful bloom adds a little speed; the orbit gets noticeably livelier while staying short of its relaxed cap.
 - **Lucky ×3:** every fifth bloom becomes a wider, brighter lucky target worth triple points.
 - **Fast reward ramp:** chain multiplier rises every three hits, up to ×8. A full bonus meter adds ×2 for 5.5 seconds.
 - **Comeback mechanics:** a miss preserves half the bonus meter, and every twelve hits brings one lost bloom back.
@@ -39,7 +40,7 @@ node --test
 node scripts/verify.mjs
 ```
 
-The deterministic engine tests cover timing windows, wrapper math, scoring, multipliers, lucky targets, overdrive, life restoration, cooldowns, passing the target, seeded daily runs, ranks, and a 10,000-frame stress loop.
+The deterministic engine tests cover timing windows, wrapper math, scoring, multipliers, lucky targets, overdrive, life restoration, smooth acceleration, cooldowns, passing the target, seeded daily runs, ranks, and a 10,000-frame stress loop.
 
 ## Android build
 
@@ -73,12 +74,12 @@ Never commit the keystore or `keystore.properties`. The signed Android App Bundl
 
 ## What is verified
 
-- 9 deterministic engine tests passing
+- 10 deterministic engine tests passing
 - Automated real-browser run: 12 consecutive hits reached 630 points; the fifth hit paid ×3, four hits activated the ×2 rush, and hit twelve restored a bloom
 - Desktop and 390 × 844 mobile layouts visually tested
 - PWA offline shell and local save state
 - Debug APK, signed release APK, and signed release AAB built from the same web bundle
-- No network permission in Android 1.0.0; only optional `VIBRATE` plus Android's internal WebView receiver permission
+- No network permission in Android 1.0.x; only optional `VIBRATE` plus Android's internal WebView receiver permission
 
 ## Privacy
 

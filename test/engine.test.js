@@ -96,6 +96,21 @@ test('every fifth bloom is a lucky target and twelve hits restore one bloom', ()
   assert.equal(engine.hits, 12);
 });
 
+test('each successful bloom accelerates the orbit smoothly toward the cap', () => {
+  const engine = new BloomEngine({ random: deterministic() });
+  engine.start();
+  let previousSpeed = engine.speed;
+  for (let i = 0; i < 24; i += 1) {
+    engine.cooldown = 0;
+    align(engine);
+    engine.tap();
+    assert.ok(engine.speed > previousSpeed, `hit ${i + 1} should accelerate`);
+    assert.ok(engine.speed <= GAME_CONFIG.maxSpeed);
+    previousSpeed = engine.speed;
+  }
+  assert.ok(Math.abs(engine.speed - Math.min(GAME_CONFIG.maxSpeed, GAME_CONFIG.baseSpeed + 24 * GAME_CONFIG.speedPerHit)) < 1e-9);
+});
+
 test('three bad taps end the run without negative lives', () => {
   const engine = new BloomEngine({ random: deterministic() });
   engine.start();

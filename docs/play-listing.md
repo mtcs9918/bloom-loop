@@ -6,7 +6,7 @@ Status: **not uploaded**. Signed artifacts are ready for owner review after the 
 
 - App name: **Bloom Loop**
 - Package: `com.bloomloop.game`
-- Version: `1.0.0` (version code 1)
+- Version: `1.0.1` (version code 2)
 - Category: Games → Arcade (Casual is the alternate)
 - Content type: Game
 - Price: Free initially
@@ -53,11 +53,11 @@ Status: **not uploaded**. Signed artifacts are ready for owner review after the 
 - Violence, blood, sexuality, nudity: none
 - Profanity, drugs, alcohol, tobacco, gambling: none
 - User-generated content, social features, location sharing: none
-- Ads: none in version 1.0.0
-- In-app purchases: none in version 1.0.0
+- Ads: none in version 1.0.x
+- In-app purchases: none in version 1.0.x
 - Expected rating: Everyone / PEGI 3 / IARC 3+
 
-## Data Safety answers for version 1.0.0
+## Data Safety answers for version 1.0.x
 
 - Does the app collect or share required user data types? **No**
 - Data collected: **None**
@@ -77,7 +77,7 @@ No login, account, invite code, or special access is required. Tap **Start bloom
 
 ## Testing before production
 
-1. Install `release/bloom-loop-1.0.0.apk` on at least one physical Android device.
+1. Install `release/bloom-loop-1.0.1.apk` on at least one physical Android device.
 2. Verify cold start, splash, full-screen portrait layout, tap latency, audio unlock, vibration toggle, pause/resume, home button, daily run, process death, and offline airplane mode.
 3. Check the Play Console pre-launch report on the signed AAB.
 4. Complete a closed test if the Play account is subject to the new-developer testing requirement.

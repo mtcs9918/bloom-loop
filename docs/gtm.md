@@ -21,7 +21,7 @@ These are hypotheses to test by retention and sharing, not claims of addiction o
 
 ## Ethical monetization design
 
-Version 1.0.0 contains no ads or purchases. Before adding either, preserve the low-pressure promise:
+Version 1.0.x contains no ads or purchases. Before adding either, preserve the low-pressure promise:
 
 - Rewarded ad only for an optional “save my garden” continue after three misses; never interrupt play with interstitials.
 - Rewarded “Double lucky drops” only after a completed run, with the unmultiplied reward already granted.
@@ -45,7 +45,7 @@ Unit economics to validate before spending on acquisition: D1 retention, D7 rete
 - Publish GitHub Pages demo and source.
 - Release the signed test APK as a direct-download artifact, clearly labeled as pre-Play build.
 - Publish the Play Store listing when the owner has completed the playtest gate.
-- Use one canonical link and track only aggregate page visits if privacy policy permits; no game telemetry in 1.0.0.
+- Use one canonical link and track only aggregate page visits if privacy policy permits; no game telemetry in 1.0.x.
 
 ### Hour 6–24: seed short-video proof
 

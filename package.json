@@ -1,6 +1,6 @@
 {
   "name": "bloom-loop",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "One-tap cosmic garden arcade game — tap the light, grow the galaxy.",

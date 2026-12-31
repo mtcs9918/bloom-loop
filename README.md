@@ -13,6 +13,7 @@ Play: https://mtcs9918.github.io/bloom-loop/ · Privacy: https://mtcs9918.github
 - **One simple rule:** tap or press Space when the comet enters the glowing arc. Letting it pass costs nothing; three taps outside the glow end the run.
 - **Generous timing:** the target starts wide, the comet starts slowly, and imperfect timing still counts as `NICE`.
 - **Faster, longer-lived pacing:** speed begins at 1.92 rad/s, adds 0.082 on every hit, and climbs toward 4.90 rad/s. After ten hits, the comet also has a gradually rising chance to reverse orbit, with a visible toast when it happens.
+- **Ten-thousand-point comet bursts:** at 10,000, 20,000, 30,000 and every following 10,000-point boundary, the current comet explodes into a large particle burst and is replaced by a new, differently colored comet. The HUD names the active comet, and six designs cycle: Sunfire, Aqua, Rose, Violet, Ember and Prism.
 - **Lucky ×3:** every fifth bloom becomes a wider, brighter lucky target worth triple points.
 - **Fast reward ramp:** chain multiplier rises every three hits, up to ×8. A full bonus meter adds ×2 for 5.5 seconds.
 - **Comeback mechanics:** a wrong tap preserves half the bonus meter, and every twelve hits brings one lost bloom back.
@@ -78,13 +79,14 @@ Never commit the keystore or `keystore.properties`. The signed Android App Bundl
 
 ## What is verified
 
-- 13 deterministic tests passing
+- 15 deterministic tests passing
 - Automated real-browser run: 12 consecutive hits reached 630 points; the fifth hit paid ×3, four hits activated the ×2 rush, and hit twelve restored a bloom
+- Automated comet milestone run: 10,000 exploded Sunfire and awakened Aqua; 20,000 exploded Aqua and awakened Rose, with over 80 fresh particles per transition and no browser errors
 - Automated ad flow: first Game Over shows the result normally; second shows a 10-second local sponsor slot and then reveals the result
 - Desktop and 390 × 844 mobile layouts visually tested
 - PWA offline shell and local save state
 - Debug APK, signed release APK, and signed release AAB built from the same web bundle
-- No network permission in Android 1.1.x; only optional `VIBRATE` plus Android's internal WebView receiver permission
+- No network permission in Android 1.2.x; only optional `VIBRATE` plus Android's internal WebView receiver permission
 
 ## Privacy
 

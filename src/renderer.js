@@ -1,9 +1,16 @@
 import { TAU, wrapAngle, createSeededRandom } from './engine.js';
+import { cometForLevel } from './comets.js';
 
 const GOLDEN_ANGLE = 2.399963229728653;
 const PETAL_COLORS = ['#ff6ead', '#ffd166', '#6fe7d2', '#a78bff', '#ff9676', '#7edcff'];
 const ORBIT_TILT = 0.56;
 const DEPTH_SCALE = 0.11;
+
+function rgbTriplet(hex) {
+  const value = hex.replace('#', '');
+  const normalized = value.length === 3 ? value.split('').map((part) => part + part).join('') : value;
+  return [0, 2, 4].map((offset) => parseInt(normalized.slice(offset, offset + 2), 16)).join(',');
+}
 
 const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
 const easeOutBack = (value) => {
@@ -27,6 +34,7 @@ export class GameRenderer {
     this.shake = 0;
     this.flash = 0;
     this.flashColor = '255,111,143';
+    this.cometCelebrate = 0;
     this.reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   }
 
@@ -69,6 +77,7 @@ export class GameRenderer {
     this.trail.length = 0;
     this.shake = 0;
     this.flash = 0;
+    this.cometCelebrate = 0;
   }
 
   prepareRun() {
@@ -79,6 +88,7 @@ export class GameRenderer {
     this.trail.length = 0;
     this.shake = 0;
     this.flash = 0;
+    this.cometCelebrate = 0;
   }
 
   _cometPoint(angle) {
@@ -136,15 +146,16 @@ export class GameRenderer {
     const perfect = event.quality === 'perfect';
     const point = this._cometPoint(event.atAngle);
     const lucky = event.luckyHit;
+    const cometStyle = cometForLevel(event.cometLevel);
     const colors = lucky
-      ? ['#fff5c7', '#ffd166', '#ff9f6e', '#7ef5d5', '#7edcff', '#ff7ab5']
+      ? [cometStyle.core, cometStyle.highlight, cometStyle.mid, cometStyle.edge, '#7ef5d5', '#7edcff']
       : perfect
-        ? ['#fff5c7', '#ffd166', '#ff8f70', '#ff6ead', '#5de4d0']
-        : ['#a9fff2', '#5de4d0', '#a78bff', '#fff5c7'];
+        ? [cometStyle.core, cometStyle.highlight, cometStyle.mid, cometStyle.edge, '#ffffff']
+        : [cometStyle.highlight, cometStyle.mid, cometStyle.edge, '#ffffff'];
     this._spawnParticles(point.x, point.y, colors, lucky ? 38 : perfect ? 29 : 17, 48, lucky ? 188 : perfect ? 158 : 122, 0.48, lucky ? 1.12 : perfect ? 0.95 : 0.76, 25);
-    this.ripples.push({ x: point.x, y: point.y, age: 0, duration: lucky ? 0.78 : perfect ? 0.64 : 0.48, from: lucky ? 9 : perfect ? 8 : 7, to: lucky ? 92 : perfect ? 73 : 49, color: lucky ? '#8cffe0' : perfect ? '#ffd166' : '#5de4d0', width: lucky ? 5 : perfect ? 4 : 3 });
+    this.ripples.push({ x: point.x, y: point.y, age: 0, duration: lucky ? 0.78 : perfect ? 0.64 : 0.48, from: lucky ? 9 : perfect ? 8 : 7, to: lucky ? 92 : perfect ? 73 : 49, color: lucky ? '#8cffe0' : perfect ? cometStyle.glow : cometStyle.mid, width: lucky ? 5 : perfect ? 4 : 3 });
     this.ripples.push({ x: cx, y: cy, age: 0, duration: 0.72, from: orbR * 0.8, to: orbR * 2.35, color: PETAL_COLORS[(event.hits - 1) % PETAL_COLORS.length], width: 2.4 });
-    this.floaters.push({
+    if (!event.cometChanged) this.floaters.push({
       x: clamp(point.x, 78, this.view.w - 78),
       y: point.y - 7,
       text: lucky ? 'LUCKY ×3' : perfect ? 'PERFECT' : 'NICE',
@@ -185,6 +196,24 @@ export class GameRenderer {
     this.flashColor = '255,91,119';
   }
 
+  emitCometExplosion(engine, event) {
+    const { cx, cy, R } = this.view;
+    const style = cometForLevel(event.cometLevel);
+    const point = this._cometPoint(event.atAngle);
+    const colors = [...style.trail, style.glow, style.mid, '#ffffff'];
+    this._spawnParticles(point.x, point.y, colors, 82, 75, 290, 0.7, 1.55, 12);
+    this._spawnParticles(cx, cy, colors, 42, 55, 220, 0.65, 1.35, 0);
+    this.ripples.push({ x: point.x, y: point.y, age: 0, duration: 1.05, from: 8, to: 146, color: style.glow, width: 7 });
+    this.ripples.push({ x: point.x, y: point.y, age: 0, duration: 0.78, from: 4, to: 92, color: '#ffffff', width: 3 });
+    this.ripples.push({ x: cx, y: cy, age: 0, duration: 1.18, from: this.view.orbR * 0.8, to: R + 68, color: style.glow, width: 5.5 });
+    this.floaters.push({ x: cx, y: cy - R * 0.55, text: `${event.cometLevel * 10_000}`.replace(/\B(?=(\d{3})+(?!\d))/g, ','), sub: `${style.name.toUpperCase()} COMET AWAKENS`, age: 0, duration: 1.42, color: style.glow, size: 21 });
+    this.trail.length = 0;
+    this.cometCelebrate = 1;
+    this.shake = this.reducedMotion ? 0 : 9.5;
+    this.flash = this.reducedMotion ? 0 : 1.25;
+    this.flashColor = rgbTriplet(style.glow);
+  }
+
   update(dt, engine, running) {
     if (!running) return;
     if (engine.state === 'idle') {
@@ -219,6 +248,7 @@ export class GameRenderer {
     this.floaters = this.floaters.filter((floater) => floater.age < floater.duration);
     this.shake = Math.max(0, this.shake - dt * 31);
     this.flash = Math.max(0, this.flash - dt * 3.6);
+    this.cometCelebrate = Math.max(0, this.cometCelebrate - dt * 1.55);
   }
 
   render(engine, time) {
@@ -505,6 +535,7 @@ export class GameRenderer {
 
   _drawTrail(time, engine, theta) {
     const ctx = this.ctx;
+    const cometStyle = cometForLevel(engine.cometLevel);
     for (let i = 0; i < this.trail.length; i += 1) {
       const item = this.trail[i];
       if (item.life <= 0) continue;
@@ -513,7 +544,7 @@ export class GameRenderer {
       const radius = (2.1 + 5.2 * fade) * (0.52 + i / Math.max(1, this.trail.length)) * point.scale;
       ctx.save();
       ctx.globalAlpha = fade * 0.46;
-      ctx.fillStyle = engine.overdrive > 0 ? `hsl(${(time * 190 + i * 19) % 360} 95% 72%)` : i % 2 ? '#ff8bbd' : '#71e5d5';
+      ctx.fillStyle = engine.overdrive > 0 ? `hsl(${(time * 190 + i * 19) % 360} 95% 72%)` : cometStyle.trail[i % cometStyle.trail.length];
       ctx.shadowColor = ctx.fillStyle;
       ctx.shadowBlur = 8;
       ctx.beginPath();
@@ -528,29 +559,44 @@ export class GameRenderer {
     const point = this._cometPoint(theta);
     const pulse = 1 + Math.sin(time * 8) * 0.08;
     const overdrive = engine.overdrive > 0;
-    const radius = (overdrive ? 9.4 : 8.2) * pulse * point.scale;
+    const style = cometForLevel(engine.cometLevel);
+    const glowRgb = rgbTriplet(style.glow);
+    const radius = (overdrive ? 9.4 : 8.2) * pulse * point.scale * (1 + this.cometCelebrate * 0.34);
     ctx.save();
-    const glow = ctx.createRadialGradient(point.x, point.y, 0, point.x, point.y, radius * 3.6);
-    glow.addColorStop(0, overdrive ? 'rgba(255,246,181,.8)' : 'rgba(255,244,220,.72)');
-    glow.addColorStop(0.38, overdrive ? 'rgba(255,157,118,.28)' : 'rgba(255,132,183,.22)');
+    const glow = ctx.createRadialGradient(point.x, point.y, 0, point.x, point.y, radius * (3.6 + this.cometCelebrate * 1.15));
+    glow.addColorStop(0, `rgba(${glowRgb},${overdrive ? 0.86 : 0.78})`);
+    glow.addColorStop(0.38, `rgba(${rgbTriplet(style.edge)},${overdrive ? 0.32 : 0.25})`);
     glow.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(point.x, point.y, radius * 3.6, 0, TAU);
+    ctx.arc(point.x, point.y, radius * (3.6 + this.cometCelebrate * 1.15), 0, TAU);
     ctx.fill();
 
-    ctx.shadowColor = overdrive ? '#ffd166' : '#fff0be';
-    ctx.shadowBlur = 26;
+    ctx.shadowColor = style.glow;
+    ctx.shadowBlur = 26 + this.cometCelebrate * 18;
     const core = ctx.createRadialGradient(point.x - radius * 0.28, point.y - radius * 0.32, 0, point.x, point.y, radius);
-    core.addColorStop(0, '#fff');
-    core.addColorStop(0.42, '#fff4bb');
-    core.addColorStop(0.8, '#ffd16e');
-    core.addColorStop(1, '#ff91a8');
+    core.addColorStop(0, style.core);
+    core.addColorStop(0.42, style.highlight);
+    core.addColorStop(0.8, style.mid);
+    core.addColorStop(1, style.edge);
     ctx.fillStyle = core;
     ctx.beginPath();
     ctx.arc(point.x, point.y, radius, 0, TAU);
     ctx.fill();
     ctx.restore();
+
+    if (this.cometCelebrate > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = this.cometCelebrate * 0.8;
+      ctx.strokeStyle = style.glow;
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = style.glow;
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.arc(point.x, point.y, radius * (1 + (1 - this.cometCelebrate) * 3.8), 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     if (overdrive) {
       for (let i = 0; i < 3; i += 1) {

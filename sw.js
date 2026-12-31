@@ -1,6 +1,6 @@
-const CACHE = 'bloom-loop-v1.1.1-r1';
+const CACHE = 'bloom-loop-v1.2.0-r1';
 const ASSETS = [
-  './', './index.html', './styles.css', './game.js', './src/engine.js', './src/renderer.js', './src/audio.js', './src/monetization.js',
+  './', './index.html', './styles.css', './game.js', './src/engine.js', './src/renderer.js', './src/audio.js', './src/monetization.js', './src/comets.js',
   './manifest.webmanifest', './assets/fonts/fredoka-latin.woff2', './assets/icon.svg',
   './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/icon-maskable-512.png'
 ];

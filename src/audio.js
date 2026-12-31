@@ -81,6 +81,14 @@ export class SoundEngine {
     });
   }
 
+  cometBurst() {
+    this._tone(148, 0, 0.62, { type: 'sawtooth', volume: 0.13, endFrequency: 48 });
+    this._tone(196, 0.02, 0.48, { type: 'triangle', volume: 0.12, endFrequency: 392 });
+    [392, 523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((note, index) => {
+      this._tone(note, 0.12 + index * 0.055, 0.48, { type: index % 2 ? 'sine' : 'triangle', volume: 0.115 });
+    });
+  }
+
   gameover() {
     [392, 329.63, 261.63].forEach((note, index) => this._tone(note, index * 0.13, 0.42, { type: 'sine', volume: 0.12 }));
   }

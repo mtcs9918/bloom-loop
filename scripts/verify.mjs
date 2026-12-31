@@ -19,4 +19,4 @@ if (result.status !== 0) {
 }
 const icon = await stat(path.join(root, 'assets/icons/icon-512.png'));
 if (icon.size < 1000) throw new Error('Generated icon looks incomplete.');
-console.log('Bloom Loop verification passed: web assets, native shell, and 13 tests.');
+console.log('Bloom Loop verification passed: web assets, native shell, and 15 tests.');

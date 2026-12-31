@@ -4,6 +4,7 @@ import {
 import { SoundEngine } from './src/audio.js';
 import { GameRenderer } from './src/renderer.js';
 import { AD_CONTACT_EMAIL, AD_DURATION_MS, shouldShowAdOnGameOver } from './src/monetization.js';
+import { cometForLevel } from './src/comets.js';
 
 const SAVE_KEY = 'bloomloop.save.v1';
 const SHARE_URL = 'https://mtcs9918.github.io/bloom-loop/';
@@ -23,6 +24,7 @@ const canvas = $('#game');
 const hud = $('#hud');
 const scoreBox = $('.score-box');
 const scoreEl = $('#score');
+const cometNameEl = $('#comet-name');
 const heartsEl = $('#hearts');
 const heartEls = [...heartsEl.querySelectorAll('span')];
 const comboPill = $('#combo-pill');
@@ -81,6 +83,7 @@ let gameOverTimer = 0;
 let adTimer = 0;
 let adDeadline = 0;
 let adFinished = null;
+let shownCometLevel = -1;
 const debugMode = new URLSearchParams(location.search).has('debug');
 
 function persist() {
@@ -164,6 +167,7 @@ function startRun(mode = 'endless') {
     modeBadge.hidden = true;
   }
   renderer.prepareRun();
+  shownCometLevel = -1;
   hideScreens();
   hud.hidden = false;
   powerWrap.hidden = false;
@@ -195,6 +199,7 @@ function resumeGame() {
 
 function updateHUD() {
   if (hud.hidden) return;
+  updateCometBadge();
   scoreEl.textContent = engine.score.toLocaleString('en');
   heartEls.forEach((heart, index) => heart.classList.toggle('lost', index >= engine.lives));
   heartsEl.setAttribute('aria-label', `${engine.lives} bloom${engine.lives === 1 ? '' : 's'} remaining`);
@@ -218,6 +223,19 @@ function popScore() {
   scoreBox.classList.remove('pop');
   void scoreBox.offsetWidth;
   scoreBox.classList.add('pop');
+}
+
+function updateCometBadge(force = false, animate = false) {
+  if (!force && shownCometLevel === engine.cometLevel) return;
+  shownCometLevel = engine.cometLevel;
+  const comet = cometForLevel(engine.cometLevel);
+  cometNameEl.textContent = `${comet.name.toUpperCase()} COMET`;
+  cometNameEl.style.color = comet.glow;
+  if (animate) {
+    cometNameEl.classList.remove('pop');
+    void cometNameEl.offsetWidth;
+    cometNameEl.classList.add('pop');
+  }
 }
 
 function popLostHeart(index) {
@@ -251,8 +269,17 @@ function processEvent(event) {
       vibrate([10, 22, 10]);
       toast('Orbit reversed — stay loose ✦');
     }
+    if (event.cometChanged) {
+      const comet = cometForLevel(event.cometLevel);
+      renderer.emitCometExplosion(engine, event);
+      audio.cometBurst();
+      vibrate([24, 28, 24, 36, 48]);
+      updateCometBadge(true, true);
+      toast(`${(event.cometLevel * 10_000).toLocaleString('en')} points — ${comet.name} comet awakened ✦`);
+      liveRegion.textContent = `${(event.cometLevel * 10_000).toLocaleString('en')} points. Comet burst! ${comet.name} comet awakened.`;
+    }
     gameHint.hidden = true;
-    liveRegion.textContent = `${event.quality === 'perfect' ? 'Perfect' : 'Nice'}, plus ${event.points}. Score ${engine.score}.`;
+    if (!event.cometChanged) liveRegion.textContent = `${event.quality === 'perfect' ? 'Perfect' : 'Nice'}, plus ${event.points}. Score ${engine.score}.`;
   } else if (event.type === 'miss') {
     audio.miss();
     renderer.emitMiss(engine, event);

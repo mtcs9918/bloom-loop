@@ -1,3 +1,5 @@
+import { cometLevelForScore } from './comets.js';
+
 export const TAU = Math.PI * 2;
 
 export const GAME_CONFIG = Object.freeze({
@@ -100,6 +102,7 @@ export class BloomEngine {
     this.heat = 0;
     this.overdrive = 0;
     this.lucky = false;
+    this.cometLevel = 0;
     this.cooldown = 0;
     this.elapsed = 0;
   }
@@ -178,7 +181,10 @@ export class BloomEngine {
     const overdriveBonus = this.overdrive > 0 ? GAME_CONFIG.overdriveScoreBonus : 1;
     const luckyBonus = luckyHit ? GAME_CONFIG.luckyScoreBonus : 1;
     const points = (perfect ? GAME_CONFIG.perfectPoints : GAME_CONFIG.goodPoints) * baseMultiplier * overdriveBonus * luckyBonus;
+    const previousCometLevel = this.cometLevel;
     this.score += points;
+    this.cometLevel = cometLevelForScore(this.score);
+    const cometChanged = this.cometLevel > previousCometLevel;
 
     let lifeRestored = false;
     if (this.hits % GAME_CONFIG.lifeRestoreEvery === 0 && this.lives < GAME_CONFIG.startingLives) {
@@ -213,6 +219,8 @@ export class BloomEngine {
       points,
       luckyBonus,
       luckyHit,
+      cometChanged,
+      cometLevel: this.cometLevel,
       lifeRestored,
       baseMultiplier,
       scoringMultiplier: baseMultiplier * overdriveBonus,
@@ -261,6 +269,7 @@ export class BloomEngine {
       activeZoneHalf: this.activeZoneHalf,
       activePerfectHalf: this.activePerfectHalf,
       lucky: this.lucky,
+      cometLevel: this.cometLevel,
       targetAngle: this.targetAngle,
       score: this.score,
       combo: this.combo,

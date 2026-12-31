@@ -21,7 +21,7 @@ These are hypotheses to test by retention and sharing, not claims of addiction o
 
 ## Advertising revenue design
 
-Version 1.1.x replaces the subscription pilot with advertising. The live placement is a **clearly labeled, locally bundled ten-second sponsorship message after every second Game Over**. The result card is revealed immediately when the countdown reaches zero. The call to action opens `mailto:justformv@gmail.com`; Bloom Loop does not receive an email unless the player sends one from their own mail app.
+Version 1.2.x replaces the subscription pilot with advertising. The live placement is a **clearly labeled, locally bundled ten-second sponsorship message after every second Game Over**. The result card is revealed immediately when the countdown reaches zero. The call to action opens `mailto:justformv@gmail.com`; Bloom Loop does not receive an email unless the player sends one from their own mail app.
 
 This first version is a **direct-sold house placement**, not a programmatic ad network. It can earn only after an advertiser agrees to pay for the placement. No AdMob, AppLovin, Unity Ads, ad unit ID, or payment credential is configured. Do not report estimated ad impressions as cash.
 
@@ -50,7 +50,7 @@ Unit economics to validate before acquisition spend: impressions per daily playe
 - Publish GitHub Pages demo and source.
 - Release the signed test APK as a direct-download artifact, clearly labeled as pre-Play build.
 - Publish the Play Store listing when the owner has completed the playtest gate.
-- Use one canonical link and track only aggregate page visits if privacy policy permits; no game telemetry in 1.1.x.
+- Use one canonical link and track only aggregate page visits if privacy policy permits; no game telemetry in 1.2.x.
 
 ### Hour 6–24: seed short-video proof
 

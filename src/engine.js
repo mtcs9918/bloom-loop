@@ -2,9 +2,9 @@ export const TAU = Math.PI * 2;
 
 export const GAME_CONFIG = Object.freeze({
   startingLives: 3,
-  baseSpeed: 1.72,
-  maxSpeed: 4.15,
-  speedPerHit: 0.068,
+  baseSpeed: 1.92,
+  maxSpeed: 4.9,
+  speedPerHit: 0.082,
   baseZoneHalf: 0.47,
   minZoneHalf: 0.27,
   zoneShrinkPerHit: 0.0044,
@@ -66,6 +66,11 @@ export function rankForScore(score) {
   if (score >= 500) return { name: 'Firefly', next: 900 };
   if (score >= 220) return { name: 'Sprout', next: 500 };
   return { name: 'Dewdrop', next: 220 };
+}
+
+export function directionFlipChance(hits) {
+  if (hits < 10) return 0;
+  return Math.min(0.28, 0.14 + (hits - 10) * 0.005);
 }
 
 export class BloomEngine {
@@ -196,7 +201,10 @@ export class BloomEngine {
     this.perfectHalf = Math.max(GAME_CONFIG.minPerfectHalf, GAME_CONFIG.basePerfectHalf - this.hits * GAME_CONFIG.perfectShrinkPerHit);
     this.cooldown = GAME_CONFIG.hitCooldown;
 
-    if (this.hits >= 10 && this.random() < 0.14) this.direction *= -1;
+    const previousDirection = this.direction;
+    const flipChance = directionFlipChance(this.hits);
+    if (flipChance > 0 && this.random() < flipChance) this.direction *= -1;
+    const directionChanged = this.direction !== previousDirection;
     this._placeTarget();
 
     return {
@@ -214,6 +222,7 @@ export class BloomEngine {
       overdriveStart,
       atAngle: hitAngle,
       nextDirection: this.direction,
+      directionChanged,
       speed: this.speed,
       hits: this.hits
     };

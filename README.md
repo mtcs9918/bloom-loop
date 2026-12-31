@@ -12,7 +12,7 @@ Play: https://mtcs9918.github.io/bloom-loop/ · Privacy: https://mtcs9918.github
 
 - **One simple rule:** tap or press Space when the comet enters the glowing arc. Letting it pass costs nothing; three taps outside the glow end the run.
 - **Generous timing:** the target starts wide, the comet starts slowly, and imperfect timing still counts as `NICE`.
-- **Gentle acceleration:** every successful bloom adds a little speed; the orbit gets noticeably livelier while staying short of its relaxed cap.
+- **Faster, longer-lived pacing:** speed begins at 1.92 rad/s, adds 0.082 on every hit, and climbs toward 4.90 rad/s. After ten hits, the comet also has a gradually rising chance to reverse orbit, with a visible toast when it happens.
 - **Lucky ×3:** every fifth bloom becomes a wider, brighter lucky target worth triple points.
 - **Fast reward ramp:** chain multiplier rises every three hits, up to ×8. A full bonus meter adds ×2 for 5.5 seconds.
 - **Comeback mechanics:** a wrong tap preserves half the bonus meter, and every twelve hits brings one lost bloom back.
@@ -76,7 +76,7 @@ Never commit the keystore or `keystore.properties`. The signed Android App Bundl
 
 ## What is verified
 
-- 12 deterministic tests passing
+- 13 deterministic tests passing
 - Automated real-browser run: 12 consecutive hits reached 630 points; the fifth hit paid ×3, four hits activated the ×2 rush, and hit twelve restored a bloom
 - Automated ad flow: first Game Over shows the result normally; second shows a 10-second local sponsor slot and then reveals the result
 - Desktop and 390 × 844 mobile layouts visually tested

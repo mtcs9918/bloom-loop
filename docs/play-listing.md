@@ -6,7 +6,7 @@ Status: **not uploaded**. Signed artifacts are ready for owner review after the 
 
 - App name: **Bloom Loop**
 - Package: `com.bloomloop.game`
-- Version: `1.1.0` (version code 3)
+- Version: `1.1.1` (version code 4)
 - Category: Games → Arcade (Casual is the alternate)
 - Content type: Game
 - Price: Free initially
@@ -80,7 +80,7 @@ No login, account, invite code, or special access is required. Tap **Start bloom
 
 ## Testing before production
 
-1. Install `release/bloom-loop-1.1.0.apk` on at least one physical Android device.
+1. Install `release/bloom-loop-1.1.1.apk` on at least one physical Android device.
 2. Verify cold start, splash, full-screen portrait layout, tap latency, audio unlock, vibration toggle, pause/resume, home button, daily run, process death, and offline airplane mode.
 3. Check the Play Console pre-launch report on the signed AAB.
 4. Complete a closed test if the Play account is subject to the new-developer testing requirement.

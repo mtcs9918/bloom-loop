@@ -247,6 +247,9 @@ function processEvent(event) {
       audio.jackpot();
       vibrate([14, 22, 18]);
       toast('Care bloom restored +1 life ♥');
+    } else if (event.directionChanged) {
+      vibrate([10, 22, 10]);
+      toast('Orbit reversed — stay loose ✦');
     }
     gameHint.hidden = true;
     liveRegion.textContent = `${event.quality === 'perfect' ? 'Perfect' : 'Nice'}, plus ${event.points}. Score ${engine.score}.`;
@@ -255,7 +258,7 @@ function processEvent(event) {
     renderer.emitMiss(engine, event);
     popLostHeart(event.lives);
     vibrate([44, 32, 55]);
-    liveRegion.textContent = event.gameOver ? 'Run over.' : `${event.reason === 'passed' ? 'Too slow' : 'Missed'}. ${event.lives} bloom${event.lives === 1 ? '' : 's'} left.`;
+    liveRegion.textContent = event.gameOver ? 'Run over.' : `Missed. ${event.lives} bloom${event.lives === 1 ? '' : 's'} left.`;
     if (event.gameOver) {
       audio.gameover();
       clearTimeout(gameOverTimer);

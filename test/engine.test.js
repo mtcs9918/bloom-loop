@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   BloomEngine, GAME_CONFIG, angularDistance, createSeededRandom,
-  localDateKey, rankForScore, wrapAngle
+  directionFlipChance, localDateKey, rankForScore, wrapAngle
 } from '../src/engine.js';
 
 const deterministic = () => {
@@ -162,4 +162,12 @@ test('ranks have measurable thresholds', () => {
   assert.equal(rankForScore(900).name, 'Stargazer');
   assert.equal(rankForScore(2000).name, 'Galaxy Gardener');
   assert.equal(rankForScore(2000).next, null);
+});
+
+test('longer runs gain variety through a capped reverse-rhythm chance', () => {
+  assert.equal(directionFlipChance(0), 0);
+  assert.equal(directionFlipChance(9), 0);
+  assert.equal(directionFlipChance(10), 0.14);
+  assert.ok(Math.abs(directionFlipChance(20) - 0.19) < 1e-9);
+  assert.equal(directionFlipChance(100), 0.28);
 });

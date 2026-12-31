@@ -35,6 +35,8 @@ node server.mjs
 
 Controls: click/tap the game area or press `Space`. The PWA manifest and service worker make the browser build installable and offline-capable after first load.
 
+Open `index.html` through `node server.mjs` or the public URL above. Directly double-clicking a local `file://` copy now redirects to the hosted HTTPS game because browsers block JavaScript modules on `file://`.
+
 ## Tests
 
 ```bash

@@ -12,6 +12,10 @@
   <meta property="og:title" content="Bloom Loop — one tap, endless bloom">
   <meta property="og:description" content="Tap when the comet enters the glow. Chain perfect hits. Grow your galaxy.">
   <meta property="og:image" content="assets/social-card.png">
+  <script>
+    // Browsers block ES modules on file:// URLs. Double-clicking index.html opens the hosted PWA instead.
+    if (location.protocol === 'file:') location.replace('https://mtcs9918.github.io/bloom-loop/?from=local-file');
+  </script>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preload" href="assets/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>

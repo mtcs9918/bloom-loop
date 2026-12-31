@@ -6,7 +6,7 @@ Status: **not uploaded**. Signed artifacts are ready for owner review after the 
 
 - App name: **Bloom Loop**
 - Package: `com.bloomloop.game`
-- Version: `1.0.1` (version code 2)
+- Version: `1.1.0` (version code 3)
 - Category: Games → Arcade (Casual is the alternate)
 - Content type: Game
 - Price: Free initially
@@ -34,6 +34,7 @@ Status: **not uploaded**. Signed artifacts are ready for owner review after the 
 > - Lucky ×3 blooms every five hits
 > - Combo multiplier up to ×8 plus a ×2 Bonus Rush
 > - Gentle recovery and no pay-to-win lives
+> - A 3D orbital garden with front/back depth and luminous perspective
 > - A seeded Daily Bloom and local streak
 > - Handcrafted procedural visuals, soft sound, optional haptics
 > - Works fully offline and collects no data
@@ -46,6 +47,7 @@ Status: **not uploaded**. Signed artifacts are ready for owner review after the 
 - Feature graphic: `docs/store/feature-graphic.png` (1024 × 500)
 - Phone screenshots: five real 1170 × 2532 captures in `docs/store/`
 - Captured sequence: menu, active orbit, Lucky ×3 bloom, Bonus Rush chain, result card
+- `06-sponsor-slot.png` is an internal QA capture of the ten-second local sponsor placement, not a primary store screenshot
 - 7-inch and 10-inch screenshots are only required if tablet distribution is selected. The current activity is portrait-locked and is primarily a phone experience.
 
 ## Content rating questionnaire preparation
@@ -53,11 +55,12 @@ Status: **not uploaded**. Signed artifacts are ready for owner review after the 
 - Violence, blood, sexuality, nudity: none
 - Profanity, drugs, alcohol, tobacco, gambling: none
 - User-generated content, social features, location sharing: none
-- Ads: none in version 1.0.x
-- In-app purchases: none in version 1.0.x
+- Ads: yes — the app shows a clearly labeled local sponsorship message after every second Game Over
+- Third-party ad SDK: none in version 1.1.x
+- In-app purchases: none in version 1.1.x
 - Expected rating: Everyone / PEGI 3 / IARC 3+
 
-## Data Safety answers for version 1.0.x
+## Data Safety answers for version 1.1.x
 
 - Does the app collect or share required user data types? **No**
 - Data collected: **None**
@@ -66,7 +69,7 @@ Status: **not uploaded**. Signed artifacts are ready for owner review after the 
 - Can users request deletion? Local progress clears with Android app storage; no server copy exists
 - Independent security review: No
 - Families policy: not targeting children specifically; general audience
-- Ads declaration: **No ads**
+- Ads declaration: **Yes, contains ads** — a ten-second locally bundled sponsorship message is shown after every second Game Over. No ad SDK or advertising ID is used.
 - Permissions: `VIBRATE` is optional haptic feedback; Android adds a signature/internal receiver permission to the merged manifest. No internet, location, contacts, camera, microphone, storage, or advertising-ID permission is requested.
 
 Recheck the Play Console Data Safety report against the final merged manifest and SDK inventory before submission. If AdMob, purchases, analytics, or crash reporting are added later, update both the policy and these answers.
@@ -77,7 +80,7 @@ No login, account, invite code, or special access is required. Tap **Start bloom
 
 ## Testing before production
 
-1. Install `release/bloom-loop-1.0.1.apk` on at least one physical Android device.
+1. Install `release/bloom-loop-1.1.0.apk` on at least one physical Android device.
 2. Verify cold start, splash, full-screen portrait layout, tap latency, audio unlock, vibration toggle, pause/resume, home button, daily run, process death, and offline airplane mode.
 3. Check the Play Console pre-launch report on the signed AAB.
 4. Complete a closed test if the Play account is subject to the new-developer testing requirement.

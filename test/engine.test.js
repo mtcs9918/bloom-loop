@@ -126,18 +126,15 @@ test('three bad taps end the run without negative lives', () => {
   assert.equal(engine.tap().type, 'ignored');
 });
 
-test('letting the comet pass the target costs a life and reroutes it', () => {
+test('letting the comet pass is harmless, keeping the rule simple', () => {
   const engine = new BloomEngine({ random: deterministic() });
   engine.start();
   engine.theta = wrapAngle(engine.targetAngle - 0.02);
   engine.delta = wrapAngle(engine.theta - engine.targetAngle);
-  let events = [];
-  for (let i = 0; i < 3 && !events.length; i += 1) events = engine.update(0.02);
-  assert.equal(events.length, 1);
-  assert.equal(events[0].type, 'miss');
-  assert.equal(events[0].reason, 'passed');
-  assert.equal(engine.lives, 2);
-  assert.ok(engine.delta < 0);
+  for (let i = 0; i < 20; i += 1) assert.deepEqual(engine.update(0.02), []);
+  assert.equal(engine.lives, 3);
+  assert.equal(engine.state, 'playing');
+  assert.ok(engine.delta > 0);
 });
 
 test('cooldown prevents double taps and update stays finite under long stress', () => {

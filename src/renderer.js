@@ -2,6 +2,8 @@ import { TAU, wrapAngle, createSeededRandom } from './engine.js';
 
 const GOLDEN_ANGLE = 2.399963229728653;
 const PETAL_COLORS = ['#ff6ead', '#ffd166', '#6fe7d2', '#a78bff', '#ff9676', '#7edcff'];
+const ORBIT_TILT = 0.56;
+const DEPTH_SCALE = 0.11;
 
 const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
 const easeOutBack = (value) => {
@@ -32,7 +34,7 @@ export class GameRenderer {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.canvas.width = Math.max(1, Math.round(width * dpr));
     this.canvas.height = Math.max(1, Math.round(height * dpr));
-    const R = Math.min(width * 0.36, height * 0.295);
+    const R = Math.min(width * 0.38, height * 0.295);
     this.view = {
       w: width,
       h: height,
@@ -80,8 +82,29 @@ export class GameRenderer {
   }
 
   _cometPoint(angle) {
+    return this._project(angle, this.view.R);
+  }
+
+  _project(angle, radius = this.view.R) {
     const { cx, cy, R } = this.view;
-    return { x: cx + Math.cos(angle) * R, y: cy + Math.sin(angle) * R };
+    const depth = Math.sin(angle) * (radius / R);
+    const scale = 1 + depth * DEPTH_SCALE;
+    return {
+      x: cx + Math.cos(angle) * radius * scale,
+      y: cy + Math.sin(angle) * radius * ORBIT_TILT * scale,
+      scale,
+      depth
+    };
+  }
+
+  _traceArc(ctx, startAngle, endAngle, radius = this.view.R) {
+    const steps = Math.max(8, Math.ceil(Math.abs(endAngle - startAngle) * 24));
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i += 1) {
+      const point = this._project(startAngle + (endAngle - startAngle) * (i / steps), radius);
+      if (i === 0) ctx.moveTo(point.x, point.y);
+      else ctx.lineTo(point.x, point.y);
+    }
   }
 
   _spawnParticles(x, y, colors, count, speedMin, speedMax, lifeMin, lifeMax, gravity = 22) {
@@ -288,6 +311,14 @@ export class GameRenderer {
     const { cx, cy, R, orbR } = this.view;
     const count = Math.min(40, hitCount);
     ctx.save();
+    ctx.fillStyle = 'rgba(15,9,55,.38)';
+    ctx.shadowColor = '#7b5cff';
+    ctx.shadowBlur = 24;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + orbR * 0.72, orbR * 1.55, orbR * 0.48, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
     for (let i = 0; i < count; i += 1) {
       const growth = clamp(progress - i);
       if (growth <= 0) continue;
@@ -376,15 +407,20 @@ export class GameRenderer {
     ctx.save();
     ctx.strokeStyle = idle ? 'rgba(168,177,255,.23)' : 'rgba(168,185,255,.2)';
     ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, TAU);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(133,150,255,.11)';
+    ctx.lineWidth = 1.3;
+    this._traceArc(ctx, Math.PI, TAU, R);
+    ctx.stroke();
+    ctx.strokeStyle = idle ? 'rgba(182,191,255,.32)' : 'rgba(179,196,255,.28)';
+    ctx.lineWidth = 1.7;
+    this._traceArc(ctx, 0, Math.PI, R);
     ctx.stroke();
     ctx.strokeStyle = 'rgba(168,185,255,.09)';
     ctx.lineWidth = 1;
     ctx.setLineDash([2.5, 10]);
     ctx.lineDashOffset = -time * 3;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R + 12, 0, TAU);
+    this._traceArc(ctx, 0, TAU, R + 12);
     ctx.stroke();
     ctx.restore();
   }
@@ -395,6 +431,7 @@ export class GameRenderer {
     const target = engine.targetAngle;
     const zone = engine.activeZoneHalf;
     const perfect = engine.activePerfectHalf;
+    const depthScale = this._project(target).scale;
     const pulse = 0.86 + 0.14 * Math.sin(time * 5.2);
     const overdrive = engine.overdrive > 0;
     const lucky = engine.lucky;
@@ -413,29 +450,27 @@ export class GameRenderer {
     ctx.shadowBlur = overdrive || lucky ? 31 : 23;
     ctx.globalAlpha = 0.18 * pulse;
     ctx.strokeStyle = color;
-    ctx.lineWidth = lucky ? 32 : 27;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, target - zone, target + zone);
+    ctx.lineWidth = (lucky ? 32 : 27) * depthScale;
+    this._traceArc(ctx, target - zone, target + zone);
     ctx.stroke();
 
     ctx.globalAlpha = pulse;
     ctx.shadowBlur = overdrive || lucky ? 26 : 19;
     ctx.strokeStyle = gradient;
-    ctx.lineWidth = 15;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, target - zone, target + zone);
+    ctx.lineWidth = 15 * depthScale;
+    this._traceArc(ctx, target - zone, target + zone);
     ctx.stroke();
 
     ctx.shadowColor = '#fff4c9';
     ctx.shadowBlur = 13;
     ctx.strokeStyle = 'rgba(255,251,226,.94)';
-    ctx.lineWidth = Math.max(3, perfect * 28);
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, target - perfect, target + perfect);
+    ctx.lineWidth = Math.max(2.6, perfect * 28 * depthScale);
+    this._traceArc(ctx, target - perfect, target + perfect);
     ctx.stroke();
 
-    const x = cx + Math.cos(target) * R;
-    const y = cy + Math.sin(target) * R;
+    const targetPoint = this._project(target);
+    const x = targetPoint.x;
+    const y = targetPoint.y;
     ctx.fillStyle = '#fffbea';
     ctx.globalAlpha = 0.72 + 0.22 * Math.sin(time * 6);
     ctx.shadowBlur = 15;
@@ -444,9 +479,9 @@ export class GameRenderer {
     ctx.fill();
 
     if (lucky) {
-      const labelRadius = R - 35;
-      const lx = cx + Math.cos(target) * labelRadius;
-      const ly = cy + Math.sin(target) * labelRadius;
+      const labelPoint = this._project(target, R - 38);
+      const lx = labelPoint.x;
+      const ly = labelPoint.y;
       ctx.fillStyle = '#fff7c9';
       ctx.shadowColor = '#ffd166';
       ctx.shadowBlur = 12;
@@ -456,8 +491,9 @@ export class GameRenderer {
       ctx.fillText('✦ LUCKY ×3 ✦', lx, ly);
       for (let i = 0; i < 4; i += 1) {
         const angle = target + Math.sin(time * 3.2 + i * 1.9) * zone * 0.82 + (i - 1.5) * 0.045;
-        const px = cx + Math.cos(angle) * (R + Math.sin(time * 4.4 + i) * 8);
-        const py = cy + Math.sin(angle) * (R + Math.sin(time * 4.4 + i) * 8);
+        const sparkle = this._project(angle, R + Math.sin(time * 4.4 + i) * 8);
+        const px = sparkle.x;
+        const py = sparkle.y;
         ctx.fillStyle = i % 2 ? '#fff' : '#a8ffe6';
         ctx.beginPath();
         ctx.arc(px, py, 2.1 + Math.sin(time * 6 + i) * 0.6, 0, TAU);
@@ -474,7 +510,7 @@ export class GameRenderer {
       if (item.life <= 0) continue;
       const point = this._cometPoint(item.theta);
       const fade = clamp(item.life);
-      const radius = (2.1 + 5.2 * fade) * (0.52 + i / Math.max(1, this.trail.length));
+      const radius = (2.1 + 5.2 * fade) * (0.52 + i / Math.max(1, this.trail.length)) * point.scale;
       ctx.save();
       ctx.globalAlpha = fade * 0.46;
       ctx.fillStyle = engine.overdrive > 0 ? `hsl(${(time * 190 + i * 19) % 360} 95% 72%)` : i % 2 ? '#ff8bbd' : '#71e5d5';
@@ -492,7 +528,7 @@ export class GameRenderer {
     const point = this._cometPoint(theta);
     const pulse = 1 + Math.sin(time * 8) * 0.08;
     const overdrive = engine.overdrive > 0;
-    const radius = (overdrive ? 9.4 : 8.2) * pulse;
+    const radius = (overdrive ? 9.4 : 8.2) * pulse * point.scale;
     ctx.save();
     const glow = ctx.createRadialGradient(point.x, point.y, 0, point.x, point.y, radius * 3.6);
     glow.addColorStop(0, overdrive ? 'rgba(255,246,181,.8)' : 'rgba(255,244,220,.72)');

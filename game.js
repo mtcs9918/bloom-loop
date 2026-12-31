@@ -3,6 +3,7 @@ import {
 } from './src/engine.js';
 import { SoundEngine } from './src/audio.js';
 import { GameRenderer } from './src/renderer.js';
+import { AD_CONTACT_EMAIL, AD_DURATION_MS, shouldShowAdOnGameOver } from './src/monetization.js';
 
 const SAVE_KEY = 'bloomloop.save.v1';
 const SHARE_URL = 'https://mtcs9918.github.io/bloom-loop/';
@@ -10,6 +11,7 @@ const DEFAULT_SAVE = {
   best: 0,
   bestCombo: 0,
   runs: 0,
+  gameOvers: 0,
   sound: true,
   haptics: true,
   daily: { date: '', best: 0, lastPlayed: '', streak: 0 }
@@ -38,6 +40,9 @@ const dailyBestEl = $('#daily-best');
 const dailyCopy = $('#daily-copy');
 const gameover = $('#gameover');
 const pauseScreen = $('#pause');
+const adScreen = $('#ad-screen');
+const adSeconds = $('#ad-seconds');
+const adProgressFill = $('#ad-progress-fill');
 const soundToggle = $('#sound-toggle');
 const hapticToggle = $('#haptic-toggle');
 const toastEl = $('#toast');
@@ -52,6 +57,7 @@ function loadSave() {
       best: Math.max(0, Number(parsed.best) || 0),
       bestCombo: Math.max(0, Number(parsed.bestCombo) || 0),
       runs: Math.max(0, Number(parsed.runs) || 0),
+      gameOvers: Math.max(0, Math.floor(Number(parsed.gameOvers) || 0)),
       sound: parsed.sound !== false,
       haptics: parsed.haptics !== false,
       daily: { ...DEFAULT_SAVE.daily, ...(parsed.daily || {}) }
@@ -72,6 +78,9 @@ let time = 0;
 let lastTimestamp = performance.now();
 let toastTimer = 0;
 let gameOverTimer = 0;
+let adTimer = 0;
+let adDeadline = 0;
+let adFinished = null;
 const debugMode = new URLSearchParams(location.search).has('debug');
 
 function persist() {
@@ -121,6 +130,10 @@ function hideScreens() {
 
 function showMenu() {
   clearTimeout(gameOverTimer);
+  if (adTimer) clearInterval(adTimer);
+  adTimer = 0;
+  adFinished = null;
+  adScreen.hidden = true;
   paused = false;
   currentMode = 'endless';
   engine.resetState();
@@ -287,16 +300,7 @@ function animateNumber(element, target) {
   requestAnimationFrame(tick);
 }
 
-function showGameOver() {
-  if (engine.state !== 'over') return;
-  const previousBest = save.best;
-  const isNewBest = engine.score > previousBest && engine.score > 0;
-  save.best = Math.max(save.best, engine.score);
-  save.bestCombo = Math.max(save.bestCombo, engine.bestCombo);
-  save.runs += 1;
-  if (currentMode === 'daily') updateDailyRecord(currentDailyKey || localDateKey());
-  persist();
-
+function renderGameOver(isNewBest) {
   const rank = rankForScore(engine.score);
   $('#new-best').hidden = !isNewBest;
   $('#result-kicker').textContent = currentMode === 'daily' ? `DAILY BLOOM · ${formatDailyDate(currentDailyKey)}` : 'RUN COMPLETE';
@@ -313,6 +317,49 @@ function showGameOver() {
   app.dataset.state = 'over';
   updateMenuStats();
   liveRegion.textContent = `Run complete. ${engine.score} points. Garden rank ${rank.name}.`;
+}
+
+function finishAd() {
+  if (adTimer) clearInterval(adTimer);
+  adTimer = 0;
+  adScreen.hidden = true;
+  const reveal = adFinished;
+  adFinished = null;
+  if (reveal) reveal();
+}
+
+function updateAdCountdown() {
+  const remaining = Math.max(0, adDeadline - performance.now());
+  adSeconds.textContent = String(Math.ceil(remaining / 1000));
+  adProgressFill.style.width = `${Math.min(100, remaining / AD_DURATION_MS * 100)}%`;
+  if (remaining <= 0) finishAd();
+}
+
+function showAdThenFinish(reveal) {
+  adFinished = reveal;
+  adDeadline = performance.now() + AD_DURATION_MS;
+  adProgressFill.style.width = '100%';
+  adSeconds.textContent = String(Math.ceil(AD_DURATION_MS / 1000));
+  adScreen.hidden = false;
+  app.dataset.state = 'ad';
+  liveRegion.textContent = 'Sponsored message. It closes automatically in ten seconds.';
+  if (adTimer) clearInterval(adTimer);
+  adTimer = setInterval(updateAdCountdown, 100);
+}
+
+function showGameOver() {
+  if (engine.state !== 'over') return;
+  const previousBest = save.best;
+  const isNewBest = engine.score > previousBest && engine.score > 0;
+  save.best = Math.max(save.best, engine.score);
+  save.bestCombo = Math.max(save.bestCombo, engine.bestCombo);
+  save.runs += 1;
+  save.gameOvers = Math.max(0, Math.floor(Number(save.gameOvers) || 0)) + 1;
+  if (currentMode === 'daily') updateDailyRecord(currentDailyKey || localDateKey());
+  persist();
+  const reveal = () => renderGameOver(isNewBest);
+  if (shouldShowAdOnGameOver(save.gameOvers)) showAdThenFinish(reveal);
+  else reveal();
 }
 
 async function shareRun() {
@@ -367,6 +414,8 @@ function frame(timestamp) {
     document.documentElement.dataset.bloomDelta = wrapAngle(engine.theta - engine.targetAngle).toFixed(4);
     document.documentElement.dataset.bloomScore = String(engine.score);
     document.documentElement.dataset.bloomLives = String(engine.lives);
+    document.documentElement.dataset.bloomGameOvers = String(save.gameOvers);
+    document.documentElement.dataset.bloomAdVisible = String(!adScreen.hidden);
   }
   requestAnimationFrame(frame);
 }
@@ -424,6 +473,7 @@ if ('ResizeObserver' in window) new ResizeObserver(resize).observe(app);
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 80));
 
+document.querySelector('.ad-contact').href = `mailto:${AD_CONTACT_EMAIL}?subject=Bloom%20Loop%20advertising`;
 syncSettingButtons();
 resize();
 showMenu();
@@ -431,7 +481,7 @@ lastTimestamp = performance.now();
 requestAnimationFrame(frame);
 
 if (debugMode) {
-  window.__bloomLoop = { engine, renderer, startRun, showMenu, pauseGame, resumeGame, processEvent };
+  window.__bloomLoop = { engine, renderer, startRun, showMenu, pauseGame, resumeGame, processEvent, showGameOver, finishAd };
 }
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

@@ -19,17 +19,22 @@ The product is built to deserve repeat play first. Revenue mechanisms must be re
 
 These are hypotheses to test by retention and sharing, not claims of addiction or guaranteed virality.
 
-## Ethical monetization design
+## Advertising revenue design
 
-Version 1.0.x contains no ads or purchases. Before adding either, preserve the low-pressure promise:
+Version 1.1.0 replaces the subscription pilot with advertising. The live placement is a **clearly labeled, locally bundled ten-second sponsorship message after every second Game Over**. The result card is revealed immediately when the countdown reaches zero. The call to action opens `mailto:justformv@gmail.com`; Bloom Loop does not receive an email unless the player sends one from their own mail app.
 
-- Rewarded ad only for an optional “save my garden” continue after three misses; never interrupt play with interstitials.
-- Rewarded “Double lucky drops” only after a completed run, with the unmultiplied reward already granted.
-- One-time Remove Ads purchase ($3.99) and optional cosmetic theme packs ($1.99).
-- No paid lives, random loot boxes, countdown manipulation, or purchase prompts aimed at children.
-- Ad SDK, consent flow, privacy policy, Data Safety, and content rating must be updated before collecting any ad data.
+This first version is a **direct-sold house placement**, not a programmatic ad network. It can earn only after an advertiser agrees to pay for the placement. No AdMob, AppLovin, Unity Ads, ad unit ID, or payment credential is configured. Do not report estimated ad impressions as cash.
 
-Unit economics to validate before spending on acquisition: D1 retention, D7 retention, average sessions/day, rewarded-ad opt-in, conversion, ARPDAU, and store fee/tax. Do not count gross downloads as revenue.
+Direct sponsorship offer to test:
+
+- One sponsor per ten-second slot, clearly labeled `SPONSORED`.
+- Fixed number of impressions or a time-boxed campaign with a written insertion order and rate.
+- Creative reviewed for accuracy, malware, deceptive downloads, or content unsuitable for a general audience.
+- Invoice or payment link supplied by the owner only after a sponsor agrees; money is recognized when actually collected and net of refunds and fees.
+
+Before adding a programmatic network, preserve the low-pressure promise: rewarded continue or double-bonus ads must be opt-in, no forced interstitial during active play, no paid lives, no loot boxes, and no pressure aimed at children. Update the privacy policy, Play Data Safety, ads declaration, consent flow, and SDK inventory before any third-party ad SDK collects data.
+
+Unit economics to validate before acquisition spend: impressions per daily player, Game Overs per session, direct-sponsor fill rate, eCPM or contracted rate, D1/D7 retention, and net cash after store fees and tax. Do not count gross downloads or unfilled house impressions as revenue.
 
 ## 72-hour launch sequence
 
@@ -45,7 +50,7 @@ Unit economics to validate before spending on acquisition: D1 retention, D7 rete
 - Publish GitHub Pages demo and source.
 - Release the signed test APK as a direct-download artifact, clearly labeled as pre-Play build.
 - Publish the Play Store listing when the owner has completed the playtest gate.
-- Use one canonical link and track only aggregate page visits if privacy policy permits; no game telemetry in 1.0.x.
+- Use one canonical link and track only aggregate page visits if privacy policy permits; no game telemetry in 1.1.x.
 
 ### Hour 6–24: seed short-video proof
 
@@ -63,7 +68,7 @@ Unit economics to validate before spending on acquisition: D1 retention, D7 rete
 
 ### Hour 48–72: convert attention without breaking trust
 
-- Add a real rewarded continue or cosmetic only if store accounts and consent are ready and the owner has approved the disclosure changes.
+- Replace the house slot with a vetted programmatic or direct sponsor only after a signed placement or network account is ready and the disclosure changes are approved.
 - Run time-boxed launch thank-you posts with player milestones only when real.
 - Keep the daily challenge and streak active.
 

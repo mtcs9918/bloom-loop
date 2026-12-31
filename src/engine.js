@@ -146,15 +146,8 @@ export class BloomEngine {
       if (this.overdrive === 0) events.push({ type: 'overdriveEnd' });
     }
 
-    const previousDelta = this.delta;
     this.theta = wrapAngle(this.theta + this.direction * this.speed * dt);
     this.delta = wrapAngle(this.theta - this.targetAngle);
-    const crossed = this.direction > 0
-      ? previousDelta < 0 && this.delta >= 0
-      : previousDelta > 0 && this.delta <= 0;
-    if (crossed && this.state === 'playing') {
-      events.push(this._miss('passed'));
-    }
     return events;
   }
 
@@ -236,8 +229,6 @@ export class BloomEngine {
       this.lives = 0;
       this.state = 'over';
       gameOver = true;
-    } else if (reason === 'passed') {
-      this._placeTarget();
     }
     return {
       type: 'miss',

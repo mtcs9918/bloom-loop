@@ -31,6 +31,16 @@ await page.screenshot({ path: `${output}/03-lucky-bloom.png` });
 for (let i = 0; i < 7; i += 1) await hitOnce();
 await page.waitForTimeout(260);
 await page.screenshot({ path: `${output}/04-bonus-rush.png` });
+for (let misses = 0; misses < 3; misses += 1) {
+  for (let i = 0; i < 800; i += 1) {
+    const delta = Number(await page.evaluate(() => document.documentElement.dataset.bloomDelta));
+    if (Math.abs(delta) > 1.2) break;
+    await page.waitForTimeout(5);
+  }
+  await page.waitForTimeout(120);
+  await page.keyboard.press('Space');
+  await page.waitForTimeout(300);
+}
 await page.waitForSelector('#gameover:not([hidden])', { timeout: 12000 });
 await page.waitForTimeout(750);
 await page.screenshot({ path: `${output}/05-result.png` });
